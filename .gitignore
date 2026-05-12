@@ -1,0 +1,23 @@
+# Ignore local OS artifacts
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+
+# Node / temp
+node_modules/
+*.log
+
+# GitHub Actions artifacts
+artifacts/**
+
+# Backup archives
+backup/*.tar.gz
+
+# Python artifacts
+__pycache__/
+*.pyc
+
+# Sonar temporary files
+.sonar/
