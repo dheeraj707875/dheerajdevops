@@ -1,0 +1,9 @@
+# Backup copy of config/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: company-devops-platform
+  labels:
+    app: company-devops-platform
+spec:
+  replicas: 2

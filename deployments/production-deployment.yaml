@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: company-devops-app-prod
+  labels:
+    app: company-devops-platform
+    environment: production
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: company-devops-platform
+      environment: production
+  template:
+    metadata:
+      labels:
+        app: company-devops-platform
+        environment: production
+    spec:
+      containers:
+        - name: devops-app
+          image: company/devops-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            runAsNonRoot: true
+            runAsUser: 1000
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP_ENV
+              value: production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: company-devops-app-prod-service
+spec:
+  selector:
+    app: company-devops-platform
+    environment: production
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: LoadBalancer

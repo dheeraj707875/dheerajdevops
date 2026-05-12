@@ -1,0 +1,4 @@
+pipeline:
+  trigger:
+    branches: [development]
+  stages: [checkout, build, test, security-validation, deploy]

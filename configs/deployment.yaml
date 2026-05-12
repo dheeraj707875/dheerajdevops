@@ -1,0 +1,44 @@
+# Kubernetes deployment configuration used by the platform
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: company-devops-app
+  labels:
+    app: company-devops-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: company-devops-platform
+  template:
+    metadata:
+      labels:
+        app: company-devops-platform
+    spec:
+      containers:
+        - name: devops-app
+          image: company/devops-app:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+          env:
+            - name: ENVIRONMENT
+              value: development
+---
+# Deployment service manifest for the application
+apiVersion: v1
+kind: Service
+metadata:
+  name: company-devops-app-service
+spec:
+  selector:
+    app: company-devops-platform
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

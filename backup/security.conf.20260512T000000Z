@@ -1,0 +1,4 @@
+[security]
+enforce_image_tagging=true
+enforce_non_root=true
+prevent_privileged_containers=true
