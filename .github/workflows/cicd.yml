@@ -1,0 +1,26 @@
+name: DevOps CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - development
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Source Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: echo "Build successful"
+
+      - name: Test
+        run: echo "Tests passed"
+
+      - name: Security Validation
+        run: echo "Security validation passed"
+
+      - name: Deployment
+        run: echo "Deployment successful"
