@@ -69,6 +69,9 @@ kill ${bg_pid}
 
 # Create compressed archive
 tar -czf backup/company-devops-platform-archive-${timestamp}.tar.gz configs deployments policies reports artifacts
+
+# Display project structure using the helper script
+bash scripts/project_tree.sh
 ```
 
 ## Git & GitHub Workflow
