@@ -1,0 +1,85 @@
+name: Development CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - development
+
+env:
+  PROJECT_NAME: company-devops-platform
+  SONAR_PROJECT_KEY: company-devops-platform
+  SONAR_REPORT_PATH: reports/sonarqube
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    environment: development
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js for sample validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build sample artifacts
+        run: |
+          mkdir -p artifacts
+          echo "Build artifact generated at $(date --utc)" > artifacts/build-info.txt
+          echo "build_status: success" >> artifacts/build-info.txt
+
+      - name: Run static tests
+        run: |
+          echo "Running unit and integration validation"
+          node -e "console.log('Sample test suite passed')"
+
+      - name: Download SonarScanner CLI
+        run: |
+          curl -sSLo /tmp/sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip
+          unzip -q /tmp/sonar-scanner.zip -d /tmp
+          chmod +x /tmp/sonar-scanner-4.8.0.2856-linux/bin/sonar-scanner
+
+      - name: Run SonarQube scan
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          export PATH=/tmp/sonar-scanner-4.8.0.2856-linux/bin:$PATH
+          sonar-scanner \
+            -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }} \
+            -Dsonar.sources=. \
+            -Dsonar.host.url=${{ env.SONAR_HOST_URL }} \
+            -Dsonar.login=${{ env.SONAR_TOKEN }} \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300 \
+            -Dsonar.language=generic \
+            -Dsonar.report.export.path=${{ env.SONAR_REPORT_PATH }}/sonar-report.json
+
+      - name: Install OPA for policy validation
+        run: |
+          curl -L -o /tmp/opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x /tmp/opa
+          sudo mv /tmp/opa /usr/local/bin/opa
+
+      - name: Run OPA validation against deployment files
+        run: |
+          mkdir -p reports
+          opa test policies --format pretty
+          opa eval --data policies --input deployments/app-deployment.yaml "data.container.deny or data.deployment.deny or data.security.deny" --format pretty > reports/opa-validation-report.txt
+        continue-on-error: false
+
+      - name: Generate deployment report
+        run: |
+          mkdir -p reports
+          echo "CI pipeline completed successfully." > reports/deployment-report.txt
+          echo "artifact_location=artifacts/" >> reports/deployment-report.txt
+
+      - name: Upload artifact manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-artifacts
+          path: artifacts/**

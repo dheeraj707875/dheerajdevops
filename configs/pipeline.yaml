@@ -1,0 +1,19 @@
+# CI/CD pipeline configuration metadata for documentation and tool ingestion
+pipeline:
+  name: company-devops-platform-pipeline
+  trigger:
+    branches:
+      - development
+  stages:
+    - checkout
+    - build
+    - test
+    - security-validation
+    - deploy
+  artifactPath: artifacts/
+  reports:
+    sonar: reports/sonarqube/
+    opa: reports/opa-validation-report.txt
+  rollback:
+    enabled: true
+    onFailure: true
